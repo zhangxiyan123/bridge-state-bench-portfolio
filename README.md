@@ -45,6 +45,24 @@ python scripts/evaluate_public_smoke.py --output_dir outputs
 
 已在干净副本中验证上述公开链路可运行并通过 smoke 检查。
 
+### 公开开发集评分与基线比较
+
+仓库还提供一个与隐藏正式评测隔离的公开开发集：6 个滚动窗口 × 7 类数据质量场景，共 42 个用例。它用于检验模型在干净数据、时间抖动、重复观测、缺失、局部尖峰、短期漂移和混合脏数据下的稳定性。
+
+```bash
+python scripts/run_public_baseline_comparison.py
+```
+
+该命令会分别运行 `persistence`、`recent_slot_mean` 与 `robust` 三个基线，并输出公开开发分数、分项得分、场景得分和相对提升。运行产物默认写入 `artifacts/`；已复跑的结果和解读见 [reports/public_dev_baseline_results.md](reports/public_dev_baseline_results.md)。
+
+| 基线 | 公开开发分数 / 100 | x/y 平均 MAE | 相对 persistence |
+|---|---:|---:|---:|
+| `persistence` | 36.6029 | 0.873142 | 基准 |
+| `recent_slot_mean` | 41.4217 | 0.825495 | +4.8188 分；+13.17% |
+| `robust` | 41.4217 | 0.825495 | +4.8188 分；+13.17% |
+
+`robust` 当前与 `recent_slot_mean` 同分是有意保留的真实结果：它的清洗与状态估计更鲁棒，但预测模块仍使用同一 7 日同槽统计。详情、分项得分及场景分析见完整报告。
+
 ## 代码与数据边界
 
 - `src/solution.py`：公开接口 `solve_all(input_dir, output_dir)` 与默认鲁棒处理链路。
@@ -52,8 +70,9 @@ python scripts/evaluate_public_smoke.py --output_dir outputs
 - `data/public/`：为公开复现准备的最小化样例历史数据与 workload。
 - `docs/`：任务描述、字段协议与公开评分原则。
 - `scripts/evaluate_public_smoke.py`：仅检查输出格式、解析有效性和样例指标形状；它不是正式评分器。
+- `data/public/dev_suite/` 与 `scripts/evaluate_public_dev.py`：公开开发集和开发评分器，用于可复现的基线横向比较；它不等同于隐藏正式评测。
 
-本仓库**不包含**私有原始监测数据、隐藏 workload、正式评分器、精确阈值、历史结果或内部项目材料。公开 smoke 通过不代表隐藏正式评测得分。
+本仓库**不包含**私有原始监测数据、隐藏 workload、正式评分器、隐藏评测真值或内部项目材料。公开开发分数和 smoke 通过均不代表隐藏正式评测得分。
 
 ## 输出协议
 

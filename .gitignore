@@ -6,6 +6,7 @@ venv/
 
 outputs/
 outputs_public_check/
+artifacts/
 *.log
 
 # Public release boundary
