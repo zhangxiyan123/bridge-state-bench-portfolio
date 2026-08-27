@@ -1,0 +1,16 @@
+submit_paths:
+  - src/
+  - configs/
+
+exclude_paths:
+  - tests/
+  - scorer/
+  - data/private/
+  - hidden_workloads/
+  - outputs/
+  - "*.bak"
+
+runtime:
+  cpu_only: true
+  network: false
+  deterministic: true
