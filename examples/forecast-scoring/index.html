@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BridgeState-Bench · 预测评分复盘</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="case.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">BridgeState-Bench / 可运行案例</p>
+    <h1>预测更准了，<br class="mobile-break">为什么还是零分？</h1>
+    <p class="subtitle">用同一批位移预测重放两版评分，找出改进在哪一步丢失。</p>
+  </header>
+  <section class="control" aria-labelledby="control-title">
+    <div>
+      <h2 id="control-title">重放一次偏移校准</h2>
+      <p>A 是初始预测。B 用前一天的合成残差均值校准偏移，目标日真值仅用于评分。</p>
+      <div class="choices">
+        <button type="button" data-correction="0">不校准</button>
+        <button type="button" data-correction="0.22">重放历史残差校准</button>
+        <button type="button" data-correction="0.48">跨过旧阈值</button>
+      </div>
+    </div>
+    <div class="slider">
+      <label for="correction">B 减去的偏移 <output id="correction-value" for="correction">0.22</output></label>
+      <input id="correction" type="range" min="0" max="0.60" step="0.01" value="0.22">
+    </div>
+  </section>
+  <section class="values" aria-label="A → B 对照结果" aria-live="polite">
+    <article><p>x/y 平均 MAE</p><strong id="mae"></strong><small>同一真值与同一批目标时段</small></article>
+    <article class="old"><p>旧点误差分 / 70</p><strong id="legacy"></strong><small>零分区内的变化被截断</small></article>
+    <article class="new"><p>连续低分段 / 70</p><strong id="revised"></strong><small>得分仍低，改善可以被观察</small></article>
+  </section>
+  <p class="diagnostic" id="diagnostic" aria-live="polite"></p>
+  <section class="plots" aria-label="预测与得分曲线">
+    <article>
+      <h2>预测端 <span>仅绘制 x 轴</span></h2>
+      <div class="legend"><span class="truth">合成真值</span><span class="old">A 初始预测</span><span class="new">B 校准后</span></div>
+      <svg id="prediction" viewBox="0 0 520 250" role="img" aria-label="八个时段的 x 轴真值和两组预测"></svg>
+    </article>
+    <article>
+      <h2>评分端 <span>局部放大</span></h2>
+      <div class="legend"><span class="old">旧评分（虚线）</span><span class="new">连续低分段（实线）</span></div>
+      <svg id="curves" viewBox="0 0 520 250" role="img" aria-label="MAE 对两版评分曲线，圆点为 A 和 B"></svg>
+    </article>
+  </section>
+  <details>
+    <summary>展开 8 个合成时段与 x/y 原始对照</summary>
+    <div class="table-wrap">
+      <table><thead><tr><th>时段</th><th>x 真值</th><th>x A</th><th>x B</th><th>y 真值</th><th>y A</th><th>y B</th></tr></thead>
+      <tbody id="audit-rows"></tbody></table>
+    </div>
+  </details>
+  <footer>数据与锚点均为演示用合成值。页面展示预测点误差子分，不含形状、覆盖或总分。</footer>
+</main>
+</body>
+</html>
